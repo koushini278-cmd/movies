@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>iBOMMA - Movie Streaming</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#111;
+    color:#fff;
+}
+
+/* HEADER */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:#000;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:bold;
+    color:#e50914;
+}
+
+.languages button{
+    background:none;
+    border:none;
+    color:#fff;
+    margin-left:20px;
+    font-size:15px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.languages button:hover,
+.languages button.active{
+    color:#e50914;
+}
+
+/* HERO */
+.hero{
+    text-align:center;
+    padding:50px 20px;
+}
+
+.hero h1{
+    font-size:42px;
+}
+
+.hero p{
+    color:#aaa;
+    margin-top:10px;
+}
+
+/* MOVIES */
+.movies{
+    padding:40px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:25px;
+}
+
+.movie{
+    position:relative;
+    cursor:pointer;
+}
+
+.movie img{
+    width:100%;
+    border-radius:8px;
+    transition:0.4s;
+}
+
+.movie:hover img{
+    transform:scale(1.08);
+    box-shadow:0 12px 30px rgba(229,9,20,0.7);
+}
+
+/* MOVIE CAPTION */
+.caption{
+    position:absolute;
+    bottom:0;
+    left:0;
+    right:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+    color:#fff;
+    padding:10px;
+    font-size:14px;
+    text-align:center;
+    border-radius:0 0 8px 8px;
+}
+
+/* FOOTER */
+footer{
+    background:#000;
+    color:#777;
+    text-align:center;
+    padding:15px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">iBOMMA</div>
+    <div class="languages">
+        <button class="active" onclick="switchLanguage('telugu',this)">Telugu</button>
+        <button onclick="switchLanguage('tamil',this)">Tamil</button>
+        <button onclick="switchLanguage('hindi',this)">Hindi</button>
+        <button onclick="switchLanguage('english',this)">English</button>
+    </div>
+</header>
+
+<section class="hero">
+    <h1>Stream the Best Movies in Every Language</h1>
+    <p>Unlimited entertainment. Anytime. Anywhere.</p>
+</section>
+
+<section class="movies" id="movies"></section>
+
+<footer>
+    241fj01036, koushini
+</footer>
+
+<script>
+let currentLanguage = "telugu";
+
+const posters = {
+    telugu: Array(6).fill(null),
+    tamil: Array(6).fill(null),
+    hindi: Array(6).fill(null),
+    english: Array(6).fill(null)
+};
+
+function switchLanguage(lang,btn){
+    currentLanguage = lang;
+    document.querySelectorAll(".languages button")
+        .forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderMovies();
+}
+
+function renderMovies(){
+    const container = document.getElementById("movies");
+    container.innerHTML = "";
+
+    posters[currentLanguage].forEach((img, index) => {
+        const div = document.createElement("div");
+        div.className = "movie";
+
+        div.innerHTML = `
+            <img src="${img ? img : 'https://via.placeholder.com/300x450?text=Movie'}">
+            <div class="caption">Now Streaming</div>
+            <input type="file" accept="image/*" hidden>
+        `;
+
+        const input = div.querySelector("input");
+        div.onclick = () => input.click();
+
+        input.onchange = (e) => {
+            const file = e.target.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = () => {
+                    posters[currentLanguage][index] = reader.result;
+                    renderMovies();
+                };
+                reader.readAsDataURL(file);
+            }
+        };
+
+        container.appendChild(div);
+    });
+}
+
+renderMovies();
+</script>
+
+</body>
+</html>
